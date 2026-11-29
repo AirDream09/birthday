@@ -13,26 +13,16 @@
   ],
   "2025": [
     {
-      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
-      "title": "Titel des Videos",
+      "drive": "https://drive.google.com/file/d/15hk5cHt5WLddBEFmxrBObeELehgJ_EnQ/view?usp=drive_link",
+      "title": "TANZ MIT UNS - MAMA 2025",
       "type": "video"
-    },
-    {
-      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
-      "title": "Titel des Liedes",
-      "type": "audio"
     }
   ],
   "2024": [
     {
-      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
-      "title": "Titel des Videos",
+      "drive": "https://drive.google.com/file/d/1atKscMHZQbXmw15ILb3bAJvvqmjz1RdP/view?usp=drive_link",
+      "title": "Immer für uns da",
       "type": "video"
-    },
-    {
-      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
-      "title": "Titel des Liedes",
-      "type": "audio"
     }
   ]
 }
