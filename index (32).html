@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0b2e">
+<title>Alles Gute, Mama!</title>
+<!--
+  ============================================================
+  SO FUNKTIONIERT'S (jedes Jahr nur 2 Schritte)
+  ============================================================
+  1. Lege im Repo einen neuen Ordner mit der Jahreszahl an, z. B.  2027/
+  2. Lade dort deine .mp4 / .mp3 Dateien hoch – fertig!
+     Die Seite findet alles automatisch (über die GitHub-API).
+
+  Optional:
+   - Dateiname = Titel. "01_Unser_Lied.mp3" wird zu "Unser Lied"
+     (die Zahl vorne bestimmt nur die Reihenfolge).
+   - Vorschaubild: gleicher Name als .jpg, z. B. 01_Urlaub.mp4 + 01_Urlaub.jpg
+   - Funktioniert die Auto-Erkennung nicht (z. B. lokal geöffnet),
+     schreibe eine media.json, siehe bei CONFIG.
+
+  Veröffentlichen: Repo → Settings → Pages → Branch "main", Ordner "/ (root)".
+  ============================================================
+-->
+<style>
+  :root{
+    --bg1:#1a0b2e; --bg2:#3b1255; --bg3:#7a1f5c;
+    --gold:#ffd27a; --pink:#ff7eb6; --cyan:#7ae7ff;
+    --glass:rgba(255,255,255,.09); --glass-b:rgba(255,255,255,.2);
+    --text:#fff6ee; --muted:#d8c3e8;
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    color:var(--text); min-height:100vh; min-height:100dvh;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2) 50%,var(--bg3));
+    background-attachment:fixed; overflow-x:hidden;
+  }
+  svg.i{width:1em;height:1em;fill:currentColor;flex:none;display:block}
+  #fx{position:fixed;inset:0;pointer-events:none;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;
+        padding:0 20px calc(80px + var(--sab))}
+
+  /* HERO */
+  header{text-align:center;padding:calc(64px + var(--sat)) 0 20px}
+  .hero-icons{display:flex;justify-content:center;gap:18px;font-size:2rem;color:var(--gold);animation:bob 3s ease-in-out infinite}
+  .hero-icons svg:nth-child(2n){color:var(--pink)}
+  .hero-icons svg:nth-child(3n){color:var(--cyan)}
+  h1{
+    font-family:Georgia,"Times New Roman",serif; font-weight:700;
+    font-size:clamp(2.1rem,9vw,5rem); line-height:1.08; margin:16px 0 12px;
+    background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan),var(--gold));
+    background-size:300% 100%; -webkit-background-clip:text; background-clip:text;
+    color:transparent; animation:shine 8s linear infinite;
+  }
+  .sub{color:var(--muted);font-size:clamp(.95rem,3.6vw,1.1rem);max-width:560px;margin:0 auto;line-height:1.5}
+  @keyframes shine{to{background-position:300% 0}}
+  @keyframes bob{50%{transform:translateY(-8px)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* YEARS */
+  .years{
+    display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:28px 0 26px;
+  }
+  .year{
+    cursor:pointer;border:1px solid var(--glass-b);background:var(--glass);
+    color:var(--text);padding:0 22px;height:44px;border-radius:999px;font-size:1rem;font-weight:600;
+    transition:.25s;font-family:inherit;
+  }
+  .year.active{background:linear-gradient(135deg,var(--gold),var(--pink));color:#2a0f3a;border-color:transparent;
+    box-shadow:0 6px 24px rgba(255,126,182,.4)}
+
+  /* GRID */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+  .card{
+    position:relative;cursor:pointer;border-radius:22px;overflow:hidden;
+    background:var(--glass);border:1px solid var(--glass-b);
+    transition:transform .3s,box-shadow .3s;opacity:0;animation:pop .6s forwards;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+  .thumb{aspect-ratio:16/10;position:relative;background:#120720;overflow:hidden;display:grid;place-items:center}
+  .thumb video,.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb.audio{background:radial-gradient(circle at 30% 30%,#ff7eb6,#6b2bd9 60%,#1a0b2e)}
+  .disc{
+    width:46%;aspect-ratio:1;border-radius:50%;
+    background:repeating-radial-gradient(circle,#111 0 3px,#222 3px 5px);
+    display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  .disc::after{content:"";width:34%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--pink))}
+  .play{
+    position:absolute;right:12px;bottom:12px;width:48px;height:48px;border-radius:50%;
+    background:linear-gradient(135deg,var(--gold),var(--pink));color:#2a0f3a;
+    display:grid;place-items:center;font-size:1.3rem;box-shadow:0 6px 18px rgba(0,0,0,.4);
+    transition:.25s;
+  }
+  .dl{
+    position:absolute;left:12px;bottom:12px;height:40px;padding:0 14px;border-radius:999px;
+    background:rgba(0,0,0,.62);color:var(--text);text-decoration:none;font-size:.85rem;font-weight:600;
+    display:flex;align-items:center;gap:7px;border:1px solid var(--glass-b);transition:.2s;
+  }
+  .badge{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.6);padding:5px 11px;border-radius:999px;
+         font-size:.75rem;letter-spacing:.05em;display:flex;align-items:center;gap:6px}
+  .info{padding:14px 16px 18px}
+  .info h3{font-size:1.05rem;font-weight:600;overflow-wrap:anywhere}
+  .info p{color:var(--muted);font-size:.85rem;margin-top:3px}
+
+  @media(hover:hover){
+    .year:hover{transform:translateY(-2px);border-color:var(--gold)}
+    .card:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:0 18px 40px rgba(0,0,0,.4),0 0 0 1px var(--gold)}
+    .card:hover .disc{animation:spin 3s linear infinite}
+    .card:hover .play{transform:scale(1.15)}
+    .dl:hover,.btn:hover{background:linear-gradient(135deg,var(--gold),var(--pink));color:#2a0f3a;border-color:transparent}
+  }
+  .card:active{transform:scale(.97)}
+
+  .state{text-align:center;color:var(--muted);padding:60px 10px;line-height:1.8}
+  .state svg{font-size:2.4rem;color:var(--pink);margin:0 auto 14px}
+  .state code{background:var(--glass);padding:2px 8px;border-radius:6px}
+  .spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--glass-b);border-top-color:var(--gold);margin:0 auto 14px;animation:spin 1s linear infinite}
+
+  /* PLAYER */
+  #player{
+    position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;
+    background:rgba(10,3,20,.88);
+  }
+  #player.open{display:grid;animation:fade .3s}
+  @keyframes fade{from{opacity:0}}
+  .stage{
+    width:min(960px,100%);max-height:100%;overflow:auto;border-radius:26px;
+    background:linear-gradient(160deg,#2c1148,#1a0b2e);
+    border:1px solid var(--glass-b);padding:18px;box-shadow:0 30px 80px rgba(0,0,0,.6);
+  }
+  .media-box{border-radius:16px;overflow:hidden;background:#000;position:relative}
+  #vid{width:100%;max-height:62vh;display:block;background:#000}
+  #drv{width:100%;aspect-ratio:16/9;max-height:62vh;border:0;display:none;background:#000}
+  #audbox{display:none;padding:28px 10px;background:radial-gradient(circle at 50% 0,#6b2bd9,#1a0b2e);text-align:center}
+  #audbox .disc{width:min(220px,50vw);margin:0 auto}
+  #audbox.playing .disc{animation:spin 5s linear infinite}
+  .eq{display:flex;gap:5px;justify-content:center;align-items:flex-end;height:46px;margin:22px 0 14px}
+  .eq i{width:7px;background:linear-gradient(var(--gold),var(--pink));border-radius:4px;height:8px}
+  #audbox.playing .eq i{animation:eq 1s ease-in-out infinite}
+  .eq i:nth-child(2n){animation-duration:.7s!important}
+  .eq i:nth-child(3n){animation-duration:1.3s!important}
+  .eq i:nth-child(5n){animation-duration:.9s!important}
+  @keyframes eq{50%{height:44px}}
+  #aud{width:min(560px,92%)}
+  .now{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap}
+  .now h2{font-family:Georgia,serif;font-size:1.4rem;overflow-wrap:anywhere}
+  .now small{color:var(--muted)}
+  .ctrl{display:flex;gap:8px}
+  .btn{
+    cursor:pointer;border:1px solid var(--glass-b);background:var(--glass);color:var(--text);
+    width:48px;height:48px;border-radius:50%;font-size:1.25rem;transition:.2s;
+    display:grid;place-items:center;text-decoration:none;font-family:inherit;
+  }
+  .btn:active{transform:scale(.92)}
+
+  footer{text-align:center;color:var(--muted);font-size:.9rem;margin-top:60px;
+         display:flex;align-items:center;justify-content:center;gap:8px}
+  footer svg{color:var(--pink);font-size:1.1rem}
+
+  /* ---------- MOBILE ---------- */
+  @media(max-width:700px){
+    .wrap{padding-left:14px;padding-right:14px}
+    header{padding-top:calc(40px + var(--sat))}
+    .hero-icons{gap:12px;font-size:1.6rem}
+    /* Jahre: eine Zeile, seitlich wischbar */
+    .years{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;margin:22px -14px 20px;padding:4px 14px;
+           scrollbar-width:none;scroll-snap-type:x proximity}
+    .years::-webkit-scrollbar{display:none}
+    .year{scroll-snap-align:start;flex:none}
+    .grid{grid-template-columns:1fr 1fr;gap:12px}
+    .card{border-radius:18px}
+    .info{padding:10px 12px 14px}
+    .info h3{font-size:.92rem}
+    .badge{top:8px;left:8px;padding:4px 9px;font-size:.68rem}
+    .play{width:42px;height:42px;right:8px;bottom:8px}
+    .dl{height:42px;width:42px;padding:0;justify-content:center;left:8px;bottom:8px}
+    .dl span{display:none}
+    /* Player: Vollbild */
+    #player{padding:0;place-items:stretch}
+    .stage{border-radius:0;width:100%;height:100%;max-height:none;border:0;
+           padding:calc(12px + var(--sat)) 12px calc(14px + var(--sab));
+           display:flex;flex-direction:column;justify-content:center}
+    #vid,#drv{max-height:46vh}
+    .now{flex-direction:column;align-items:stretch;text-align:center;gap:14px}
+    .now h2{font-size:1.2rem}
+    .ctrl{justify-content:center;gap:12px}
+    .btn{width:54px;height:54px}
+  }
+  @media(max-width:340px){.grid{grid-template-columns:1fr}}
+  @media(max-height:480px) and (orientation:landscape){
+    .stage{flex-direction:row;gap:14px;align-items:center}
+    .media-box{flex:1.6}
+    .now{flex:1}
+    #vid{max-height:80vh}
+  }
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ICON-SPRITE (eigene Icons, kein Emoji) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-balloon" viewBox="0 0 24 24"><path d="M12 2C8 2 5.5 5.2 5.5 8.8c0 3.6 2.6 6.4 5.6 7.1l-.9 2.2c-.2.5.1 1 .6 1h2.4c.5 0 .8-.5.6-1l-.9-2.2c3-.7 5.6-3.5 5.6-7.1C18.5 5.2 16 2 12 2Zm-2.6 4.1a1 1 0 0 1 1.3.6 1 1 0 0 1-.6 1.3c-.7.3-1.1 1-1.1 1.8a1 1 0 1 1-2 0c0-1.6.9-3 2.4-3.7Z"/><path d="M11.2 19.6c-.9 1-.4 1.9.5 2.4 1 .6 1.2 1.3.6 1.9h1.5c.8-.8.7-1.9-.5-2.6-.6-.4-.7-.8-.4-1.7Z"/></symbol>
+    <symbol id="i-cake" viewBox="0 0 24 24"><path d="M11 2.2c.4.7.1 1.3-.3 1.8-.5.6-.2 1.4.4 1.9.7.5 1.7.1 1.8-.8.1-.5-.1-.8-.4-1.2-.4-.5-.9-1-1.5-1.7Z"/><path d="M11 7h2v2.6h4A3 3 0 0 1 20 12.6V14c-.8.4-1.6.8-2.5.8s-1.7-.4-2.5-.8c-.8.5-1.6.8-2.5.8S10.8 14.5 10 14c-.8.4-1.6.8-2.5.8S5.8 14.4 5 14v-1.4a3 3 0 0 1 3-3h3V7Z"/><path d="M5 16.3c.8.4 1.7.7 2.5.7.9 0 1.7-.3 2.5-.7.8.4 1.6.7 2.5.7s1.7-.3 2.5-.7c.8.4 1.6.7 2.5.7.9 0 1.7-.3 2.5-.7V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2.7Z"/></symbol>
+    <symbol id="i-gift" viewBox="0 0 24 24"><path d="M3 8.5A1.5 1.5 0 0 1 4.5 7H11v4H3V8.5ZM13 7h6.5A1.5 1.5 0 0 1 21 8.5V11h-8V7ZM3 13h8v8H5.5A2.5 2.5 0 0 1 3 18.5V13Zm10 0h8v5.5a2.5 2.5 0 0 1-2.5 2.5H13v-8Z"/><path d="M12 7C10.5 7 8 6.5 8 4.5S9.5 2 10.8 2.7C11.7 3.2 12 5 12 7Zm0 0c1.5 0 4-.5 4-2.5S14.5 2 13.2 2.7C12.3 3.2 12 5 12 7Z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 3.5 20 2v14.2A3.5 3.5 0 1 1 18 13V6.2l-7 1V18A3.5 3.5 0 1 1 9 15V3.5Z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm1 2v2h2V6H5Zm0 4v2h2v-2H5Zm0 4v2h2v-2H5Zm12-8v2h2V6h-2Zm0 4v2h2v-2h-2Zm0 4v2h2v-2h-2ZM9 6v12h6V6H9Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.9l12-7.4a1 1 0 0 0 0-1.7l-12-7.4A1 1 0 0 0 7 4.6Z"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16.1l-5.7-5.8 1.4-1.4L11 12.2V3ZM4 18h16v3H4v-3Z"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5h2.5v14H6V5Zm3.5 7 10-7v14l-10-7Z"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5V5Zm-1 7-10 7V5l10 7Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5.7 4.3 6.3 6.3 6.3-6.3 1.4 1.4-6.3 6.3 6.3 6.3-1.4 1.4-6.3-6.3-6.3 6.3-1.4-1.4 6.3-6.3-6.3-6.3 1.4-1.4Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21.2 10.6 20C5.4 15.3 2 12.2 2 8.5A5 5 0 0 1 7 3.5c1.8 0 3.5.8 5 2.4 1.5-1.6 3.2-2.4 5-2.4a5 5 0 0 1 5 5c0 3.700-3.400 6.800-8.600 11.500L12 21.200Z"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="fx"></canvas>
+
+<div class="wrap">
+  <header>
+    <div class="hero-icons">
+      <svg class="i"><use href="#i-balloon"/></svg>
+      <svg class="i"><use href="#i-cake"/></svg>
+      <svg class="i"><use href="#i-gift"/></svg>
+      <svg class="i"><use href="#i-note"/></svg>
+      <svg class="i"><use href="#i-balloon"/></svg>
+    </div>
+    <h1 id="title">Alles Gute zum Geburtstag!</h1>
+    <p class="sub" id="subtitle"></p>
+  </header>
+
+  <nav class="years" id="years"></nav>
+  <main id="content"></main>
+
+  <footer><svg class="i"><use href="#i-heart"/></svg><span id="foot"></span></footer>
+</div>
+
+<!-- Player -->
+<div id="player" aria-modal="true" role="dialog">
+  <div class="stage">
+    <div class="media-box">
+      <video id="vid" controls playsinline webkit-playsinline></video>
+      <iframe id="drv" allow="autoplay; fullscreen" allowfullscreen></iframe>
+      <div id="audbox">
+        <div class="disc"></div>
+        <div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <audio id="aud" controls></audio>
+      </div>
+    </div>
+    <div class="now">
+      <div><h2 id="nowTitle"></h2><small id="nowMeta"></small></div>
+      <div class="ctrl">
+        <button class="btn" id="prev" title="Zurück" aria-label="Zurück"><svg class="i"><use href="#i-prev"/></svg></button>
+        <a class="btn" id="dlBtn" title="Herunterladen" aria-label="Herunterladen" download><svg class="i"><use href="#i-down"/></svg></a>
+        <button class="btn" id="next" title="Weiter" aria-label="Weiter"><svg class="i"><use href="#i-next"/></svg></button>
+        <button class="btn" id="close" title="Schließen" aria-label="Schließen"><svg class="i"><use href="#i-close"/></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   KONFIGURATION – hier kannst du alles anpassen
+   ============================================================ */
+const CONFIG = {
+  title:    "Alles Gute zum Geburtstag, Mama!",
+  subtitle: "Für dich gesammelt: Musik, Videos und Erinnerungen – jedes Jahr ein bisschen mehr.",
+  footer:   "Mit ganz viel Liebe gemacht",
+
+  // Wird automatisch erkannt, wenn die Seite auf GitHub Pages läuft
+  // (https://DEINNAME.github.io/REPONAME/). Sonst hier eintragen:
+  owner:  "",     // z. B. "maxmustermann"
+  repo:   "",     // z. B. "geburtstag-mama"
+  branch: "main",
+
+  // Zusätzlich (oder statt Auto-Erkennung): Datei media.json im Repo.
+  // Lokale Dateien UND Google-Drive-Links lassen sich mischen:
+  // {
+  //   "2026": [
+  //     { "file": "2026/lied.mp3", "title": "Unser Lied", "poster": "2026/lied.jpg" },
+  //     { "drive": "https://drive.google.com/file/d/DATEI_ID/view?usp=sharing",
+  //       "title": "Urlaub Italien", "type": "video" }      // type: "video" oder "audio"
+  //   ]
+  // }
+  // Drive-Datei muss auf "Jeder mit dem Link" gestellt sein.
+  manifest: "media.json"
+};
+
+const EXT_VIDEO = ["mp4","webm","mov","m4v"];
+const EXT_AUDIO = ["mp3","m4a","wav","ogg","flac"];
+const EXT_IMG   = ["jpg","jpeg","png","webp"];
+
+const $ = s => document.querySelector(s);
+const ext = n => n.split(".").pop().toLowerCase();
+const base = n => n.replace(/\.[^.]+$/,"");
+function driveId(s){ const m = String(s).match(/[-\w]{25,}/); return m ? m[0] : s; }
+const dlUrl = m => m.drive ? `https://drive.google.com/uc?export=download&id=${m.drive}` : encodeURI(m.file);
+const fName = m => m.drive ? (m.title || "download") : m.file.split("/").pop();
+const yearsList = () => Object.keys(DATA).sort((a,b)=>b-a);
+const icon = id => `<svg class="i"><use href="#i-${id}"/></svg>`;
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function prettyTitle(file){
+  return base(file.split("/").pop())
+    .replace(/^\d+[\s._-]*/,"")
+    .replace(/[_]+/g," ").replace(/\s+-\s+/g," – ").trim() || base(file);
+}
+function detectRepo(){
+  if(CONFIG.owner && CONFIG.repo) return {owner:CONFIG.owner, repo:CONFIG.repo};
+  const h = location.hostname;
+  if(h.endsWith(".github.io")){
+    const owner = h.split(".")[0];
+    const repo  = location.pathname.split("/").filter(Boolean)[0] || (owner + ".github.io");
+    return {owner, repo};
+  }
+  return null;
+}
+
+/* ---------- Medien laden ---------- */
+async function gh(path, r){
+  const res = await fetch(`https://api.github.com/repos/${r.owner}/${r.repo}/contents/${path}?ref=${CONFIG.branch}`);
+  if(!res.ok) throw new Error("GitHub " + res.status);
+  return res.json();
+}
+function buildItems(year, files){
+  const imgs = {};
+  files.filter(f=>EXT_IMG.includes(ext(f.name))).forEach(f=>imgs[base(f.name)] = f.path);
+  return files
+    .filter(f=>f.type==="file" && [...EXT_VIDEO,...EXT_AUDIO].includes(ext(f.name)))
+    .sort((a,b)=>a.name.localeCompare(b.name,"de",{numeric:true}))
+    .map(f=>({
+      file:f.path, title:prettyTitle(f.name),
+      type: EXT_VIDEO.includes(ext(f.name)) ? "video":"audio",
+      poster: imgs[base(f.name)] || null, year
+    }));
+}
+async function loadFromGitHub(r){
+  const root = await gh("", r);
+  const dirs = root.filter(e=>e.type==="dir" && /^\d{4}$/.test(e.name)).map(e=>e.name).sort().reverse();
+  const out = {};
+  await Promise.all(dirs.map(async y=>{ out[y] = buildItems(y, await gh(y, r)); }));
+  return Object.fromEntries(Object.entries(out).filter(([,v])=>v.length).sort((a,b)=>b[0]-a[0]));
+}
+async function loadFromManifest(){
+  const res = await fetch(CONFIG.manifest, {cache:"no-store"});
+  if(!res.ok) throw new Error("kein manifest");
+  const json = await res.json(), out = {};
+  Object.keys(json).sort().reverse().forEach(y=>{
+    out[y] = json[y].map(m=>{
+      if(m.drive) return {drive:driveId(m.drive), title:m.title||"Ohne Titel", poster:m.poster||null,
+                          year:y, type:m.type==="audio"?"audio":"video"};
+      return {
+        file:m.file, title:m.title || prettyTitle(m.file), poster:m.poster||null, year:y,
+        type: EXT_VIDEO.includes(ext(m.file)) ? "video":"audio"
+      };
+    });
+  });
+  return out;
+}
+async function loadMedia(){
+  const r = detectRepo(); let a = {}, b = {};
+  if(r){ try{ a = await loadFromGitHub(r); }catch(e){ console.warn(e); } }
+  try{ b = await loadFromManifest(); }catch(e){}   // media.json ist optional
+  const out = {};
+  new Set([...Object.keys(a), ...Object.keys(b)]).forEach(y=>{
+    const list = [...(a[y]||[]), ...(b[y]||[])];
+    if(list.length) out[y] = list;
+  });
+  return out;
+}
+
+/* ---------- Rendering ---------- */
+let DATA = {}, queue = [], idx = 0;
+
+function renderYears(active){
+  $("#years").innerHTML = yearsList().map(y=>
+    `<button class="year ${y===active?"active":""}" data-y="${y}">${y}</button>`).join("");
+  document.querySelectorAll(".year").forEach(b=>b.onclick=()=>showYear(b.dataset.y));
+  const a = document.querySelector(".year.active");
+  if(a && a.scrollIntoView) a.scrollIntoView({inline:"center",block:"nearest"});
+}
+function showYear(y){
+  renderYears(y);
+  queue = DATA[y];
+  $("#content").innerHTML = `<div class="grid">` + queue.map((m,i)=>{
+    const src = dlUrl(m);
+    const thumb = (m.drive && !m.poster)
+      ? (m.type==="video"
+          ? `<img src="https://drive.google.com/thumbnail?id=${m.drive}&sz=w640" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`
+          : `<div class="disc"></div>`)
+      : m.type==="video"
+      ? (m.poster ? `<img src="${encodeURI(m.poster)}" alt="" loading="lazy">`
+                  : `<video src="${src}#t=0.8" preload="metadata" muted playsinline></video>`)
+      : (m.poster ? `<img src="${encodeURI(m.poster)}" alt="" loading="lazy">`
+                  : `<div class="disc"></div>`);
+    return `<article class="card" style="animation-delay:${i*70}ms" data-i="${i}">
+      <div class="thumb ${m.type==="audio" && !m.poster ? "audio":""}">
+        ${thumb}
+        <span class="badge">${icon(m.type==="video"?"film":"note")}${m.type==="video"?"Video":"Musik"}</span>
+        <span class="play">${icon("play")}</span>
+        <a class="dl" href="${src}" ${m.drive?'target="_blank" rel="noopener"':''} download="${esc(fName(m))}" title="Herunterladen" aria-label="Herunterladen">${icon("down")}<span>Download</span></a>
+      </div>
+      <div class="info"><h3>${esc(m.title)}</h3><p>${y}</p></div>
+    </article>`;
+  }).join("") + `</div>`;
+  document.querySelectorAll(".card").forEach(c=>c.onclick=()=>openPlayer(+c.dataset.i));
+  document.querySelectorAll(".dl").forEach(a=>a.onclick=e=>e.stopPropagation());
+}
+
+/* ---------- Player ---------- */
+const vid = $("#vid"), aud = $("#aud"), audbox = $("#audbox"), drv = $("#drv");
+function openPlayer(i){
+  idx = i; const m = queue[i];
+  vid.pause(); aud.pause();
+  $("#nowTitle").textContent = m.title;
+  $("#nowMeta").textContent = `${m.year} · ${i+1} von ${queue.length}`;
+  $("#dlBtn").href = dlUrl(m);
+  $("#dlBtn").setAttribute("download", fName(m));
+  if(m.drive) $("#dlBtn").target = "_blank"; else $("#dlBtn").removeAttribute("target");
+  drv.removeAttribute("src"); drv.style.display = "none";
+  if(m.drive){
+    vid.removeAttribute("src"); vid.style.display="none"; audbox.style.display="none";
+    drv.style.display="block"; drv.src = `https://drive.google.com/file/d/${m.drive}/preview`;
+  }else if(m.type==="video"){
+    audbox.style.display="none"; vid.style.display="block";
+    vid.src = encodeURI(m.file); vid.play().catch(()=>{});
+  }else{
+    vid.removeAttribute("src"); vid.style.display="none"; audbox.style.display="block";
+    aud.src = encodeURI(m.file); aud.play().catch(()=>{});
+  }
+  $("#player").classList.add("open");
+  document.body.style.overflow="hidden";
+  if("mediaSession" in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({title:m.title, artist:CONFIG.title, album:m.year});
+    navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
+    navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
+  }
+}
+function closePlayer(){
+  vid.pause(); aud.pause();
+  drv.removeAttribute("src");
+  $("#player").classList.remove("open");
+  document.body.style.overflow="";
+}
+function step(d){ openPlayer((idx + d + queue.length) % queue.length); }
+$("#prev").onclick=()=>step(-1); $("#next").onclick=()=>step(1); $("#close").onclick=closePlayer;
+$("#player").onclick=e=>{ if(e.target.id==="player") closePlayer(); };
+document.addEventListener("keydown",e=>{
+  if(!$("#player").classList.contains("open")) return;
+  if(e.key==="Escape") closePlayer();
+  if(e.key==="ArrowRight") step(1);
+  if(e.key==="ArrowLeft") step(-1);
+});
+[vid,aud].forEach(el=>el.addEventListener("ended",()=>{ if(idx<queue.length-1) step(1); }));
+aud.addEventListener("play",()=>audbox.classList.add("playing"));
+aud.addEventListener("pause",()=>audbox.classList.remove("playing"));
+
+/* ---------- Konfetti & Ballons ---------- */
+(function fx(){
+  const c = $("#fx"), x = c.getContext("2d");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const small = innerWidth < 700;
+  let W,H,P=[];
+  const colors=["#ffd27a","#ff7eb6","#7ae7ff","#b08cff","#fff"];
+  const resize=()=>{W=c.width=innerWidth;H=c.height=innerHeight};
+  addEventListener("resize",resize); resize();
+  const make=(top)=>({
+    x:Math.random()*W, y: top ? -10 : Math.random()*H,
+    r:3+Math.random()*5, s:.4+Math.random()*1.1, d:Math.random()*Math.PI*2,
+    col:colors[Math.random()*colors.length|0], rot:Math.random()*6, balloon:Math.random()<.08
+  });
+  for(let i=0;i<(small?30:70);i++) P.push(make(false));
+  let paused=false;
+  document.addEventListener("visibilitychange",()=>{paused=document.hidden; if(!paused) loop();});
+  function loop(){
+    if(paused) return;
+    x.clearRect(0,0,W,H);
+    P.forEach((p,i)=>{
+      p.d+=.02; p.rot+=.03;
+      if(p.balloon){
+        p.y-=p.s*.6; p.x+=Math.sin(p.d)*.5;
+        x.globalAlpha=.35; x.fillStyle=p.col;
+        x.beginPath(); x.ellipse(p.x,p.y,13,17,0,0,7); x.fill();
+        x.strokeStyle="rgba(255,255,255,.3)"; x.beginPath(); x.moveTo(p.x,p.y+17); x.lineTo(p.x+Math.sin(p.d)*4,p.y+50); x.stroke();
+        if(p.y<-60) P[i]={...make(false),y:H+40,balloon:true};
+      }else{
+        p.y+=p.s; p.x+=Math.sin(p.d);
+        x.globalAlpha=.7; x.save(); x.translate(p.x,p.y); x.rotate(p.rot);
+        x.fillStyle=p.col; x.fillRect(-p.r,-p.r/2,p.r*2,p.r); x.restore();
+        if(p.y>H+10) P[i]=make(true);
+      }
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* ---------- Start ---------- */
+(async function init(){
+  document.title = CONFIG.title;
+  $("#title").textContent = CONFIG.title;
+  $("#subtitle").textContent = CONFIG.subtitle;
+  $("#foot").textContent = CONFIG.footer;
+  $("#content").innerHTML = `<div class="state"><div class="spinner"></div>Erinnerungen werden geladen …</div>`;
+  try{
+    DATA = await loadMedia();
+    const years = yearsList();
+    if(!years.length) throw new Error("leer");
+    showYear(years[0]);
+  }catch(e){
+    $("#content").innerHTML = `<div class="state">
+      ${icon("balloon")}<br>
+      Hier ist noch nichts zu sehen.<br>
+      Lege im Repo einen Ordner wie <code>${new Date().getFullYear()}/</code> an und lade
+      <code>.mp4</code> / <code>.mp3</code> Dateien hoch.<br>
+      <small>Läuft die Seite lokal? Dann brauchst du eine <code>media.json</code> (siehe Kommentar oben im Code).</small>
+    </div>`;
+  }
+})();
+</script>
+</body>
+</html>

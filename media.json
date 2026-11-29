@@ -1,0 +1,38 @@
+{
+  "2026": [
+    {
+      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
+      "title": "Titel des Videos",
+      "type": "video"
+    },
+    {
+      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
+      "title": "Titel des Liedes",
+      "type": "audio"
+    }
+  ],
+  "2025": [
+    {
+      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
+      "title": "Titel des Videos",
+      "type": "video"
+    },
+    {
+      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
+      "title": "Titel des Liedes",
+      "type": "audio"
+    }
+  ],
+  "2024": [
+    {
+      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
+      "title": "Titel des Videos",
+      "type": "video"
+    },
+    {
+      "drive": "DRIVE-LINK-HIER-EINFUEGEN",
+      "title": "Titel des Liedes",
+      "type": "audio"
+    }
+  ]
+}
